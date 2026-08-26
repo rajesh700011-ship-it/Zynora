@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telegram Broadcast Admin</title>
+<style>
+body{margin:0;background:#0f172a;color:#e5e7eb;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:680px;margin:30px auto;padding:16px}
+.card{background:#111827;border:1px solid #243244;border-radius:18px;padding:20px;box-shadow:0 10px 30px #0005}
+h1{margin-top:0;font-size:24px}.muted{color:#94a3b8;font-size:13px}
+label{display:block;margin:16px 0 7px;font-weight:700}
+input,textarea{width:100%;box-sizing:border-box;background:#0b1220;color:#fff;border:1px solid #334155;border-radius:10px;padding:12px;outline:none}
+textarea{min-height:150px;resize:vertical}
+button{border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer}
+.primary{background:#6366f1;color:#fff}.secondary{background:#243244;color:#fff}
+.row{display:flex;gap:10px}.row>*{flex:1}
+#status{margin-top:16px;padding:12px;border-radius:10px;background:#0b1220;white-space:pre-wrap}
+.warn{background:#3b2f0b!important;color:#fde68a}
+.ok{background:#052e1a!important;color:#a7f3d0}
+.err{background:#3f1111!important;color:#fecaca}
+small{color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+<h1>📢 Telegram Broadcast</h1>
+<p class="muted">আপনার Bot-এর user-দের সাধারণ Telegram chat-এ message পাঠানোর Admin Panel।</p>
+
+<label>Admin Key</label>
+<input id="adminKey" type="password" placeholder="Netlify environment variable-এর একই key">
+
+<label>Message</label>
+<textarea id="message" placeholder="আপনার message লিখুন..."></textarea>
+
+<label>Photo URL (optional)</label>
+<input id="photo" type="url" placeholder="https://example.com/image.jpg">
+
+<label>Button Text (optional)</label>
+<input id="buttonText" placeholder="🎬 এখন দেখুন">
+
+<label>Button URL (optional)</label>
+<input id="buttonUrl" type="url" placeholder="https://example.com">
+
+<div class="row" style="margin-top:18px">
+<button class="secondary" onclick="preview()">Preview</button>
+<button class="primary" onclick="sendBroadcast()">📢 Broadcast</button>
+</div>
+
+<div id="status">Ready.</div>
+<small>নোট: Bot-এ আগে /start করা এবং chat_id সংরক্ষিত user-দের কাছেই broadcast যাবে।</small>
+</div>
+</div>
+
+<script>
+const statusEl=document.getElementById('status');
+function status(t,c=''){statusEl.textContent=t;statusEl.className=c}
+function preview(){
+  const m=document.getElementById('message').value.trim();
+  const p=document.getElementById('photo').value.trim();
+  const bt=document.getElementById('buttonText').value.trim();
+  const bu=document.getElementById('buttonUrl').value.trim();
+  if(!m && !p)return status('Message বা Photo দিন।','err');
+  let out=(m||'(no text)');
+  if(p)out+='\\n\\n🖼️ '+p;
+  if(bt&&bu)out+='\\n\\n['+bt+'] → '+bu;
+  status('PREVIEW\\n\\n'+out);
+}
+async function sendBroadcast(){
+  const key=document.getElementById('adminKey').value.trim();
+  const message=document.getElementById('message').value.trim();
+  const photo=document.getElementById('photo').value.trim();
+  const buttonText=document.getElementById('buttonText').value.trim();
+  const buttonUrl=document.getElementById('buttonUrl').value.trim();
+
+  if(!key)return status('Admin Key দিন।','err');
+  if(!message && !photo)return status('Message অথবা Photo দিন।','err');
+  if((buttonText&&!buttonUrl)||(!buttonText&&buttonUrl))
+    return status('Button Text এবং Button URL দুটোই দিতে হবে।','err');
+
+  if(!confirm('সব eligible user-কে broadcast পাঠাবেন?'))return;
+  status('Broadcast শুরু হচ্ছে...');
+
+  try{
+    const r=await fetch('/.netlify/functions/broadcast',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-Admin-Key':key},
+      body:JSON.stringify({message,photo,buttonText,buttonUrl})
+    });
+    const data=await r.json();
+    if(!r.ok) throw new Error(data.error||'Request failed');
+    status(
+      'সম্পন্ন\\n\\n'+
+      'Total: '+data.total+'\\n'+
+      'Sent: '+data.sent+'\\n'+
+      'Failed: '+data.failed+
+      (data.removed ? '\\nRemoved: '+data.removed : ''),
+      'ok'
+    );
+  }catch(e){status('Error: '+e.message,'err')}
+}
+</script>
+</body>
+</html>
