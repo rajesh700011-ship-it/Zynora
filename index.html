@@ -232,7 +232,13 @@ button{font-family:inherit;}
 .midroll-overlay{position:absolute;inset:0;background:rgba(5,5,15,.94);display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;z-index:15;text-align:center;}
 .midroll-overlay.show{display:flex;}
 
-.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:9px 20px;border-radius:50px;font-size:12px;font-weight:700;display:none;z-index:900;}
+.adblock-overlay{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px);}
+.adblock-overlay.hide{display:none !important;}
+.adblock-box{width:100%;max-width:420px;background:#1a0b16;border:2px solid #ff3b3b;border-radius:18px;padding:22px 18px 18px;text-align:center;box-shadow:0 14px 44px rgba(255,59,59,.35);animation:shakeWarn .5s ease;}
+.adblock-box .abt{color:#ff3b3b;font-size:24px;font-weight:800;line-height:1.5;}
+.adblock-box small{display:block;font-size:15px;font-weight:600;color:#ff8a8a;margin-top:10px;line-height:1.5;}
+.adblock-box button{margin-top:16px;padding:11px 30px;border-radius:12px;border:none;background:#ff3b3b;color:#fff;font-weight:800;font-size:15px;cursor:pointer;}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:9px 20px;border-radius:50px;font-size:12px;font-weight:700;display:none;z-index:99999;max-width:90%;text-align:center;}
 .fadeIn{animation:fadeInY .3s ease;}
 @keyframes fadeInY{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
 </style>
@@ -372,6 +378,14 @@ button{font-family:inherit;}
   <div class="video-title-bar" id="videoTitleBar"></div>
 </div>
 
+<div id="adblockOverlay" class="adblock-overlay hide" onclick="if(event.target===this)this.classList.add('hide')">
+  <div class="adblock-box">
+    <div class="abt">⚠️ আপনার Ad Blocker চালু আছে!<br>এড দেখতে এখনই Ad Blocker বন্ধ করুন</div>
+    <small>VPN / Private DNS (AdGuard ইত্যাদি) থাকলে সেটাও বন্ধ করে আবার চেষ্টা করুন</small>
+    <button onclick="document.getElementById('adblockOverlay').classList.add('hide')">ঠিক আছে</button>
+  </div>
+</div>
+
 <div id="toast" class="toast">Link Copied!</div>
 
 <script type="module">
@@ -426,11 +440,187 @@ if(!localStorage.getItem('counted_visit')){
 }
 
 let allVideos=[], filters=[], menuLinks=[], sortTabs=[], joinChannels=[];
+let fbVideos=[], blogVideos=[], bloggerViews={}, bloggerLinks={}, bloggerLoadedUrl=null, blogLoaded=false, deepLinkHandled=false;
 let adsgramIds=[], bannerAds=[];
-let settings={ ads_limit:20, bot_app_link:"", monetag_id:"", site_name:"Viral Link Video", theme_id:"default", ad_timings:"", auto_ad_idle_seconds:0, unlock_ad_gap_seconds:0, required_shares:3, home_design:"default" };
+let settings={ ads_limit:20, bot_app_link:"", monetag_id:"", onclick_id:"", site_name:"Viral Link Video", theme_id:"default", ad_timings:"", auto_ad_idle_seconds:0, unlock_ad_gap_seconds:0, required_shares:3, home_design:"default" };
 let currentTab='all', currentCategory='all';
 let splashCards=[], splashBgColors=[];
 let monetagLoaded=false, idleAdTimerHandle=null, midrollAdToggle=0;
+
+/* ================= BLOGGER (Blogger-এ পোস্ট করলে এখানে দেখাবে) =================
+   পোস্টে আপলোড করা ভিডিও / iframe / mp4 লিংক থাকলে সেটা অটো ভিডিও হিসেবে আসে।
+   এড: অ্যাডমিন প্যানেলের "Blogger ভিডিও" সেটিংয়ের এড সংখ্যা। পোস্টে আলাদা করতে চাইলে HTML-এ লিখুন:
+   <div data-ads="3"></div>   (৩টা এড)   |   <div data-type="redirect"></div>  (প্লেয়ারের বদলে লিংকে নিয়ে যাবে) */
+const BLOG_DEFAULT_URL='https://viralvideolink198.blogspot.com';
+const BLOG_FALLBACK_THUMB='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 640 360%27%3E%3Crect width=%27640%27 height=%27360%27 fill=%27%23161b34%27/%3E%3C/svg%3E';
+function blogCategory(labels){
+  for(const l of (labels||[])){
+    const t=String(l).toLowerCase();
+    const f=filters.find(f=>String(f.id).toLowerCase()===t || String(f.name).toLowerCase()===t);
+    if(f) return f.id;
+  }
+  return '';
+}
+function mergeVideos(){
+  const on = settings.blogger_enabled!==false;
+  const defAds = (settings.blogger_ad_watches===undefined||settings.blogger_ad_watches===null) ? 1 : (parseInt(settings.blogger_ad_watches)||0);
+  const bl = (on ? blogVideos : []).filter(v=>{
+    const L=bloggerLinks[v.id], b=v._b;
+    if(L && L.url){ v.download_link=L.url; v.is_embed=false; v.fallback_embed=''; v.link_type=(L.type==='redirect')?'redirect':'play';
+      v._adm=(L.ads===undefined||L.ads===null||L.ads==='')?null:Math.max(0,parseInt(L.ads)||0); }
+    else { v.download_link=b.src; v.is_embed=b.embed; v.fallback_embed=b.fallback; v.link_type=b.redirect?'redirect':'play'; v._adm=null; }
+    return !!v.download_link;
+  });
+  bl.forEach(v=>{ v.category=blogCategory(v.labels); v.view_count=bloggerViews[v.id]||0;
+    v.ad_watches_required=(v._adm!==null)?v._adm:((v.own_ads===null)?defAds:v.own_ads); });
+  allVideos = bl.length ? fbVideos.concat(bl).sort((a,b)=>(b.created_at||0)-(a.created_at||0)) : fbVideos.slice();
+}
+function blogExtractMedia(html){
+  html=html||'';
+  const res={type:'',src:'',img:'',ads:null,redirect:false,fallback:''};
+  const doc=new DOMParser().parseFromString(html,'text/html'); // inert: কিছু লোড করে না
+  const im=doc.querySelector('img'); if(im) res.img=im.getAttribute('src')||'';
+  const ad=doc.querySelector('[data-ads]'); if(ad){ const n=parseInt(ad.getAttribute('data-ads'),10); if(!isNaN(n)) res.ads=Math.max(0,Math.min(100,n)); }
+  const rd=doc.querySelector('[data-type]'); if(rd && rd.getAttribute('data-type')==='redirect') res.redirect=true;
+  const bm=html.match(/contentid=["']([0-9a-zA-Z_-]+)["']/i);
+  const fr0=doc.querySelector('iframe'); if(fr0 && fr0.getAttribute('src')) res.fallback=fr0.getAttribute('src').replace(/^\/\//,'https://');
+  if(bm){ res.type='video'; res.src='https://www.blogger.com/video-play.mp4?contentId='+bm[1]; return res; }
+  const fr=doc.querySelector('iframe'); if(fr && fr.getAttribute('src')){ res.type='iframe'; res.src=fr.getAttribute('src').replace(/^\/\//,'https://'); return res; }
+  const so=doc.querySelector('source[src], video[src]'); if(so){ res.type='video'; res.src=so.getAttribute('src'); return res; }
+  const rv=html.match(/https?:\/\/[^\s"'<>]+\.(?:mp4|webm|mkv)(?:\?[^\s"'<>]*)?/i);
+  if(rv){ res.type='video'; res.src=rv[0].replace(/&amp;/g,'&'); return res; }
+  return res;
+}
+function blogParse(data){
+  const entries=(data&&data.feed&&data.feed.entry)||[]; const out=[];
+  entries.forEach((e,i)=>{
+    const body=e.content?e.content.$t:(e.summary?e.summary.$t:'');
+    const m=blogExtractMedia(body); // ভিডিও না থাকলে অ্যাডমিন প্যানেলের লিংক ব্যবহার হবে
+    let link=''; (e.link||[]).forEach(l=>{ if(l.rel==='alternate') link=l.href; });
+    let thumb=e.media$thumbnail ? e.media$thumbnail.url.replace(/\/s72-c\//,'/w640-h360-p-k-no-nu/') : '';
+    if(!thumb && m.img) thumb=m.img;
+    const pid=(e.id.$t.split('post-')[1])||String(i);
+    out.push({ id:'blg'+pid, name:e.title.$t||'Untitled', image_url:thumb||BLOG_FALLBACK_THUMB, download_link:m.src,
+      is_embed:m.type==='iframe', fallback_embed:m.fallback||'', link_type:m.redirect?'redirect':'play', labels:(e.category||[]).map(c=>c.term),
+      own_ads:m.ads, duration:'', created_at:Date.parse(e.published&&e.published.$t)||0, source:'blogger', post_url:link, _b:{src:m.src,embed:m.type==='iframe',fallback:m.fallback||'',redirect:m.redirect},
+      category:'', view_count:0, ad_watches_required:0 });
+  });
+  return out;
+}
+function loadBlogger(){
+  if(settings.blogger_enabled===false){ blogVideos=[]; bloggerLoadedUrl=null; blogLoaded=true; mergeVideos(); renderGrid(); renderLiked(); return; }
+  const url=String(settings.blogger_url||BLOG_DEFAULT_URL).trim().replace(/\/+$/,'');
+  if(bloggerLoadedUrl===url) return;
+  bloggerLoadedUrl=url;
+  const cb='__blg'+Date.now();
+  const sc=document.createElement('script');
+  const finish=()=>{ blogLoaded=true; mergeVideos(); renderGrid(); renderLiked(); checkDeepLink(); };
+  window[cb]=function(data){ try{ blogVideos=blogParse(data); }catch(e){ blogVideos=[]; } try{ delete window[cb]; }catch(_){ window[cb]=undefined; } sc.remove(); finish(); };
+  sc.onerror=function(){
+    sc.remove();
+    fetch(url+'/feeds/posts/default?alt=json&max-results=150').then(r=>r.json())
+      .then(d=>{ blogVideos=blogParse(d); finish(); })
+      .catch(()=>{ bloggerLoadedUrl=null; finish(); });
+  };
+  sc.src=url+'/feeds/posts/default?alt=json-in-script&max-results=150&callback='+cb;
+  document.head.appendChild(sc);
+}
+
+/* ================= ONCLICK (নতুন এড নেটওয়ার্ক) ================= */
+let onclickShowFn=null, onclickLoadedId=null, onclickStatus='';
+function loadOnclick(id){
+  id = String(id||'').trim();
+  if(!id){ onclickShowFn=null; onclickLoadedId=null; onclickStatus=''; return; } // ডিলিট করলে OnClick বন্ধ
+  if(onclickLoadedId===id) return;
+  onclickLoadedId=id; onclickShowFn=null; onclickStatus='লোড হচ্ছে...';
+  const initIt=()=>{
+    if(typeof window.initCdTma!=='function'){ onclickStatus='SDK চালু হয়নি (initCdTma নেই)'; console.log('OnClick: initCdTma missing'); return; }
+    let p;
+    try{ p = window.initCdTma({ id }); }catch(e){ onclickStatus='init error: '+(e&&e.message||e); console.log('OnClick init error', e); return; }
+    Promise.resolve(p).then(show=>{ // eslint-disable-line
+      if(show && typeof show!=='function'){
+        // কিছু SDK ফাংশনের বদলে অবজেক্ট ফেরত দেয় — তার ভেতর থেকে show/open/play খুঁজে নেওয়া হচ্ছে
+        const cand = ['show','open','play','showAd','run'].find(k=>typeof show[k]==='function');
+        if(cand){ const obj=show; show=()=>obj[cand](); }
+      }
+      if(typeof show!=='function'){
+        let info=''; try{ info = typeof show + (show && typeof show==='object' ? ' keys=['+Object.keys(show).join(',')+']' : ' value='+String(show)); }catch(_){ info=typeof show; }
+        onclickStatus='show ফাংশন নেই ('+info+')'; console.log('OnClick: show is not a function', show); return;
+      }
+      if(onclickLoadedId===id){ onclickShowFn=show; onclickStatus='ready'; console.log('OnClick ready'); }
+    }).catch(e=>{ onclickStatus='init failed: '+(e&&e.message||e); console.log('OnClick init failed', e); });
+  };
+  if(typeof window.initCdTma==='function'){ initIt(); return; }
+  let sc = document.getElementById('onclickSdk');
+  if(sc){ sc.addEventListener('load', initIt); return; }
+  sc = document.createElement('script');
+  sc.id='onclickSdk';
+  sc.src='https://js.onclckvd.com/in-stream-ad-admanager/tma.js';
+  sc.onload=initIt;
+  sc.onerror=()=>{ onclickStatus='SDK লোড হয়নি (নেটওয়ার্ক/ব্লক)'; console.log('OnClick SDK load error'); };
+  document.head.appendChild(sc);
+}
+
+/* ================= ADEXIUM (৪র্থ এড নেটওয়ার্ক) ================= */
+let adexiumWidget=null, adexiumLoadedId=null, adexiumCtx=null, adexiumStatus='';
+const adxDbg=(m)=>{ adexiumStatus=m; console.log('Adexium:',m); showToast('Adexium: '+m); }; // DEBUG
+function loadAdexium(wid){
+  wid = String(wid||'').trim();
+  if(!wid){ adexiumWidget=null; adexiumLoadedId=null; return; } // ডিলিট করলে Adexium বন্ধ
+  if(adexiumLoadedId===wid) return;
+  adexiumLoadedId=wid; adexiumWidget=null; adexiumStatus='SDK লোড হচ্ছে...';
+  const initIt=()=>{
+    if(typeof window.AdexiumWidget!=='function'){ adxDbg('SDK চালু হয়নি (AdexiumWidget নেই)'); return; }
+    try{
+      const w = new window.AdexiumWidget({ wid, adFormat:'interstitial' }); // autoMode() ইচ্ছে করেই চালানো হয়নি — এড শুধু বাটনে চাপলে আসবে
+      w.on('adReceived', ad=>{
+        if(!adexiumCtx) return;
+        adexiumCtx.display(); adxDbg('এড পাওয়া গেছে ✓');
+        try{ w.displayAd(ad); }catch(e){ console.log('Adexium display error', e); adexiumCtx.finish(); }
+      });
+      w.on('noAdFound', ()=>{ adxDbg('এই মুহূর্তে কোনো এড নেই (no fill)'); if(adexiumCtx) adexiumCtx.finish(); });
+      w.on('adClosed', ()=>{ if(adexiumCtx) adexiumCtx.finish(); });
+      w.on('adPlaybackCompleted', ()=>{ if(adexiumCtx) adexiumCtx.finish(); });
+      if(adexiumLoadedId===wid){ adexiumWidget=w; adexiumStatus='ready'; }
+    }catch(e){ adxDbg('init error: '+(e&&e.message||e)); }
+  };
+  if(typeof window.AdexiumWidget==='function'){ initIt(); return; }
+  let sc = document.getElementById('adexiumSdk');
+  if(sc){ sc.addEventListener('load', initIt); return; }
+  sc = document.createElement('script');
+  sc.id='adexiumSdk';
+  sc.src='https://cdn.tgads.space/assets/js/adexium-widget.min.js';
+  sc.onload=initIt;
+  sc.onerror=()=>{ adxDbg('SDK লোড হয়নি (cdn.tgads.space ব্লক/নেটওয়ার্ক)'); };
+  document.head.appendChild(sc);
+}
+function showAdexiumAd(){
+  return new Promise(resolve=>{
+    if(!adexiumWidget){ resolve(); return; }
+    let done=false, timer=null;
+    const finish=()=>{ if(done) return; done=true; clearTimeout(timer); adexiumCtx=null; resolve(); };
+    adexiumCtx = { finish, display:()=>{ clearTimeout(timer); timer=setTimeout(finish,120000); } };
+    timer = setTimeout(()=>{ if(adexiumCtx && !done) adxDbg('১৫ সেকেন্ডেও সাড়া নেই (ডোমেইন অ্যাপ্রুভ/WID সমস্যা হতে পারে)'); finish(); }, 15000); // এড না এলে ইউজার আটকে থাকবে না
+    try{ adexiumWidget.requestAd('interstitial'); }catch(e){ adxDbg('request error: '+(e&&e.message||e)); finish(); }
+  });
+}
+
+/* ================= GIGAPUB (৫ম এড নেটওয়ার্ক) ================= */
+let gigaLoadedId=null, gigaStatus='';
+function loadGiga(id){
+  id = String(id||'').trim();
+  if(!id){ gigaLoadedId=null; gigaStatus=''; return; } // ডিলিট করলে GigaPub বন্ধ
+  if(gigaLoadedId===id) return;
+  const old = document.getElementById('gigaSdk'); if(old) old.remove();
+  gigaLoadedId=id; gigaStatus='SDK লোড হচ্ছে...';
+  const sc = document.createElement('script');
+  sc.id='gigaSdk';
+  sc.src='https://ad.gigapub.tech/script?id='+encodeURIComponent(id);
+  sc.onload=()=>{ gigaStatus = (typeof window.showGiga==='function') ? 'ready' : 'showGiga নেই'; if(gigaStatus!=='ready') showToast('GigaPub: '+gigaStatus); }; // DEBUG
+  sc.onerror=()=>{ gigaStatus='SDK লোড হয়নি (ad.gigapub.tech ব্লক/নেটওয়ার্ক)'; showToast('GigaPub: '+gigaStatus); }; // DEBUG
+  document.head.appendChild(sc);
+}
+function gigaReady(){ return !!gigaLoadedId && typeof window.showGiga==='function'; }
 
 /* ================= SPLASH ================= */
 const CARD_DEFS = [
@@ -483,7 +673,7 @@ function buildSplash(){
   const words = name.split(' ');
   document.getElementById('splashLogo').innerHTML = words.map((w,i)=> i===0 ? `<span class="w1">${w}</span>` : `<span>${w}</span>`).join(' ');
 }
-let splashDone=false, splashLocked=false;
+let splashDone=false, splashLocked=false, splashCardsLoaded=false;
 function runSplashTimer(){
   buildSplash();
   applySplashBg();
@@ -507,7 +697,11 @@ function finishSplash(){
 }
 // Firebase-কে ডেটা (ছবি/কার্ড/ব্যাকগ্রাউন্ড) নিয়ে আসার জন্য সামান্য সময় দেওয়া হচ্ছে,
 // যাতে অ্যানিমেশন শুরু হওয়ার আগেই সঠিক ডেটা প্রস্তুত থাকে — শুরুতেই ঠিক জিনিস দেখাবে, মাঝপথে বদলাবে না।
-setTimeout(runSplashTimer, 500);
+// কার্ডের ডেটা (ছবিসহ) আসা পর্যন্ত সর্বোচ্চ ২.৫ সেকেন্ড অপেক্ষা করে স্প্ল্যাশ শুরু হবে
+setTimeout(function(){
+  const t0=Date.now();
+  (function tick(){ if(splashCardsLoaded || Date.now()-t0>2500) runSplashTimer(); else setTimeout(tick,100); })();
+}, 500);
 
 /* ================= THEME (home is fully dark now) ================= */
 function applySiteName(name){
@@ -546,7 +740,7 @@ function startIdleAdTimer(){
 function init(){
   onValue(ref(db,'settings'), s=>{
     if(s.val()){
-      settings = s.val();
+      settings = s.val(); mergeVideos();
       applySiteName(settings.site_name);
       startIdleAdTimer();
       renderTabRow();
@@ -561,6 +755,15 @@ function init(){
         sc.dataset.zone=settings.monetag_id; sc.dataset.sdk='show_'+settings.monetag_id;
         document.head.appendChild(sc); monetagLoaded=true;
       }
+      loadBlogger();
+      loadOnclick(settings.onclick_id); // OnClick: ID থাকলে চালু, ডিলিট করলে বন্ধ
+      loadAdexium(settings.adexium_wid); // Adexium: WID থাকলে চালু, ডিলিট করলে বন্ধ
+      loadGiga(settings.giga_id); // GigaPub: ID থাকলে চালু, ডিলিট করলে বন্ধ
+    } else {
+      loadBlogger();
+      loadOnclick('');
+      loadAdexium('');
+      loadGiga('');
     }
   });
   onValue(ref(db,'ads_config'), s=>{
@@ -571,10 +774,10 @@ function init(){
     }
   });
   onValue(ref(db,'links'), s=>{ menuLinks=[]; if(s.val()) Object.values(s.val()).forEach(v=>menuLinks.push(v)); renderLinks(); });
-  onValue(ref(db,'filters'), s=>{ filters=[]; if(s.val()) Object.values(s.val()).forEach(v=>filters.push(v)); renderTabRow(); });
+  onValue(ref(db,'filters'), s=>{ filters=[]; if(s.val()) Object.values(s.val()).forEach(v=>filters.push(v)); mergeVideos(); renderTabRow(); renderGrid(); });
   onValue(ref(db,'sort_tabs'), s=>{ sortTabs=[]; if(s.val()) Object.entries(s.val()).forEach(([k,v])=>sortTabs.push({id:k,...v})); renderTabRow(); });
   onValue(ref(db,'join_channels'), s=>{ joinChannels=[]; if(s.val()) Object.entries(s.val()).forEach(([k,v])=>joinChannels.push({id:k,...v})); maybeShowJoinGateOnEntry(); });
-  onValue(ref(db,'splash_cards'), s=>{ splashCards=[]; if(s.val()) Object.entries(s.val()).forEach(([k,v])=>splashCards.push({id:k,...v})); if(!splashLocked) buildSplash(); });
+  onValue(ref(db,'splash_cards'), s=>{ splashCards=[]; if(s.val()) Object.entries(s.val()).forEach(([k,v])=>splashCards.push({id:k,...v})); const first=!splashCardsLoaded; splashCardsLoaded=true; if(!splashLocked || (first && !splashDone)) buildSplash(); });
   onValue(ref(db,'splash_bg_colors'), s=>{ splashBgColors=[]; if(s.val()) Object.values(s.val()).forEach(v=>splashBgColors.push(v.color)); if(!splashLocked) applySplashBg(); });
   onValue(ref(db,'users/'+currentUserId), s=>{
     const u = s.val() || {};
@@ -585,12 +788,16 @@ function init(){
     maybeShowJoinGateOnEntry();
   });
   onValue(ref(db,'videos'), s=>{
-    allVideos=[];
-    if(s.val()) Object.entries(s.val()).forEach(([k,v])=>allVideos.push({id:k,...v}));
-    allVideos.reverse();
+    fbVideos=[];
+    if(s.val()) Object.entries(s.val()).forEach(([k,v])=>{ if(v && (v.name||v.download_link)) fbVideos.push({id:k,...v}); });
+    fbVideos.reverse();
+    mergeVideos();
     renderGrid(); renderLiked();
     checkDeepLink();
   });
+  onValue(ref(db,'blogger_views'), s=>{ bloggerViews=s.val()||{}; mergeVideos(); renderGrid(); });
+  onValue(ref(db,'blogger_links'), s=>{ bloggerLinks=s.val()||{}; mergeVideos(); renderGrid(); renderLiked(); });
+  loadBlogger();
   applyUserIdentity();
 }
 function joinGateActive(){ return settings.join_channels_enabled !== false && joinChannels.length>0; }
@@ -707,8 +914,10 @@ function checkDeepLink(){
   const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(window.location.search).get('file');
   if(startParam){
     const videoId = startParam.split('_')[0];
+    if(deepLinkHandled) return;
+    if(videoId.indexOf('blg')===0 && !blogLoaded) return; // Blogger ভিডিও লোড হওয়া পর্যন্ত অপেক্ষা
     const v = allVideos.find(x=>x.id===videoId);
-    if(v) openWatch(videoId); else showToast('ভিডিওটি খুঁজে পাওয়া যায়নি!');
+    if(v){ deepLinkHandled=true; openWatch(videoId); } else showToast('ভিডিওটি খুঁজে পাওয়া যায়নি!');
   }
 }
 
@@ -717,6 +926,7 @@ let heroIdx=0, heroTimer=null, heroList=[];
 function renderHero(){
   heroList = [...allVideos].sort((a,b)=>(b.view_count||0)-(a.view_count||0)).slice(0,6);
   const wrap = document.getElementById('heroWrap');
+  if(!wrap) return;
   if(!heroList.length){ wrap.innerHTML=''; return; }
   wrap.innerHTML = heroList.map((v,i)=>`
     <div class="hero-slide ${i===0?'active':''}" data-i="${i}" style="background-image:url('${v.image_url}')">
@@ -920,13 +1130,54 @@ function proceedToContent(v){
 let adSeq = { id:null, req:0, count:0 };
 let adGapTimer=null;
 
+/* ================= AD BLOCKER ডিটেকশন ================= */
+function withTimeout(p, ms, fallback){ return Promise.race([p, new Promise(r=>setTimeout(()=>r(fallback), ms))]); }
+function reachable(url){ return withTimeout(fetch(url,{mode:'no-cors',cache:'no-store'}).then(()=>true).catch(()=>false), 3000, null); }
+function baitBlocked(){
+  return new Promise(res=>{
+    const b=document.createElement('div');
+    b.className='adsbox ad-banner ad-placement adsbygoogle textads banner-ads pub_300x250';
+    b.style.cssText='position:absolute;left:-9999px;top:-9999px;width:10px;height:10px;';
+    b.innerHTML='&nbsp;';
+    document.body.appendChild(b);
+    setTimeout(()=>{
+      const cs=getComputedStyle(b);
+      const blocked = b.offsetHeight===0 || cs.display==='none' || cs.visibility==='hidden';
+      b.remove(); res(blocked);
+    },120);
+  });
+}
+async function isAdBlocked(){
+  try{
+    if(await baitBlocked()) return true;
+    const [adReq, ctrl] = await Promise.all([
+      reachable('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'),
+      reachable('https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js')
+    ]);
+    if(ctrl===true && adReq===false) return true;            // সাধারণ নেট ঠিক আছে, কিন্তু এড-রিকোয়েস্ট আটকানো হচ্ছে
+    if(ctrl===true && adsgramIds.length>0 && !window.Adsgram) return true; // Adsgram স্ক্রিপ্ট ব্লক
+  }catch(e){}
+  return false;
+}
+function guardAdBlock(){
+  const w=document.getElementById('adblockOverlay');
+  if(w) w.classList.add('hide');
+  return isAdBlocked().then(blocked=>{
+    if(blocked && w){ w.classList.remove('hide'); const b=w.querySelector('.adblock-box'); if(b){ b.style.animation='none'; void b.offsetWidth; b.style.animation=''; } }
+    return !blocked;
+  });
+}
+
 window.beginAdSequence = ()=>{
   const v = currentWatchVideo; if(!v) return;
   const req = Math.max(0, Math.min(100, parseInt(v.ad_watches_required)||0));
   const count = getProgress(v.id);
   if(getDaily() >= (settings.ads_limit||20)){ showToast('Daily limit reached!'); return; }
-  adSeq = { id:v.id, req, count };
-  runAdLoad(false);
+  guardAdBlock().then(ok=>{
+    if(!ok) return;
+    adSeq = { id:v.id, req, count };
+    runAdLoad(false);
+  });
 };
 
 function runAdLoad(isFinal){
@@ -990,9 +1241,12 @@ function startGapCountdown(sec, isFinalNext){
   },1000);
 }
 window.watchNextAd = ()=>{
-  if(adGapTimer){ clearInterval(adGapTimer); adGapTimer=null; }
-  const isFinal = (adSeq.count+1)===adSeq.req;
-  runAdLoad(isFinal);
+  guardAdBlock().then(ok=>{
+    if(!ok) return;
+    if(adGapTimer){ clearInterval(adGapTimer); adGapTimer=null; }
+    const isFinal = (adSeq.count+1)===adSeq.req;
+    runAdLoad(isFinal);
+  });
 };
 window.closeAdSequence = ()=>{
   if(adGapTimer){ clearInterval(adGapTimer); adGapTimer=null; }
@@ -1003,26 +1257,48 @@ window.closeAdSequence = ()=>{
 function showDarkScreen(id){ document.querySelectorAll('.dark-screen').forEach(s=>s.classList.remove('show')); document.getElementById(id).classList.add('show'); }
 function hideDarkScreen(id){ document.getElementById(id).classList.remove('show'); }
 
-/* একটামাত্র অ্যাড দেখানোর ফাংশন — Monetag/Adsgram যেটা পাওয়া যায় */
+/* একটামাত্র অ্যাড দেখানোর ফাংশন — Monetag / Adsgram / OnClick / Adexium / GigaPub যেগুলো পাওয়া যায় সেগুলো পালা করে */
 function showSingleAd(callback){
-  const hasMonetag = !!(settings.monetag_id && typeof window['show_'+settings.monetag_id]==='function');
-  const hasAdsgram = !!(window.Adsgram && adsgramIds.length>0);
-  if(!hasMonetag && !hasAdsgram){ callback(); return; }
-  let useMonetag = hasMonetag;
-  if(hasMonetag && hasAdsgram){ useMonetag = (midrollAdToggle%2===0); midrollAdToggle++; }
-  if(useMonetag){
+  const nets = [];
+  if(settings.monetag_id && typeof window['show_'+settings.monetag_id]==='function') nets.push('monetag');
+  if(window.Adsgram && adsgramIds.length>0) nets.push('adsgram');
+  if(typeof onclickShowFn==='function') nets.push('onclick');
+  if(adexiumWidget) nets.push('adexium');
+  if(gigaReady()) nets.push('giga');
+  else if(settings.adexium_wid) showToast('Adexium বন্ধ: '+(adexiumStatus||'চালু হয়নি')); // DEBUG
+  if(!nets.length){ callback(); return; }
+  const pick = nets[midrollAdToggle % nets.length]; midrollAdToggle++;
+  if(pick==='monetag'){
     window['show_'+settings.monetag_id]().then(callback).catch(callback);
-  } else {
+  } else if(pick==='adsgram'){
     const blockId = adsgramIds[Math.floor(Math.random()*adsgramIds.length)];
     const ctrl = window.Adsgram.init({ blockId });
     ctrl.show().then(callback).catch(callback);
+  } else if(pick==='giga'){
+    let g;
+    try{ g = window.showGiga(); }catch(e){ g = Promise.reject(e); }
+    Promise.resolve(g).then(callback).catch(e=>{
+      showToast('GigaPub এড আসেনি: '+(e&&e.message||e)); // DEBUG
+      console.log('GigaPub failed', e);
+      callback();
+    });
+  } else if(pick==='adexium'){
+    showAdexiumAd().then(callback);
+  } else {
+    let r;
+    try{ r = onclickShowFn(); }catch(e){ r = Promise.reject(e); }
+    Promise.resolve(r).then(callback).catch(e=>{
+      console.log('OnClick show failed', e);
+      callback();
+    });
   }
 }
 
 function incrementViewCount(videoId){
   const key = 'viewed_event_'+videoId;
   if(localStorage.getItem(key)) return;
-  runTransaction(ref(db,'videos/'+videoId+'/view_count'), (c)=> (c||0)+1).then(()=>localStorage.setItem(key,'true')).catch(()=>{});
+  const vPath = String(videoId).indexOf('blg')===0 ? 'blogger_views/'+videoId : 'videos/'+videoId+'/view_count';
+  runTransaction(ref(db,vPath), (c)=> (c||0)+1).then(()=>localStorage.setItem(key,'true')).catch(()=>{});
 }
 
 /* ================= VIDEO PLAYER ================= */
@@ -1036,7 +1312,7 @@ window.openVideoPlayer = (id)=>{
   document.getElementById('midrollOverlay').classList.remove('show');
   const link = v.download_link || '';
   const soundBtn = document.getElementById('soundToggleBtn');
-  if(/youtube\.com|youtu\.be/.test(link)){
+  if(v.is_embed || /youtube\.com|youtu\.be/.test(link)){
     let embedUrl = link;
     const m = link.match(/(?:youtu\.be\/|v=)([\w-]+)/);
     if(m) embedUrl = `https://www.youtube.com/embed/${m[1]}?autoplay=1`;
@@ -1050,6 +1326,16 @@ window.openVideoPlayer = (id)=>{
     mediaEl.setAttribute('webkit-playsinline','true'); mediaEl.playsInline=true; mediaEl.controls=true;
     mediaEl.muted=true; mediaEl.autoplay=true; mediaEl.src=link;
     wrap.prepend(mediaEl);
+    let mediaFailed=false;
+    mediaEl.addEventListener('error',()=>{
+      if(mediaFailed) return; mediaFailed=true;
+      if(v.fallback_embed){
+        mediaEl.remove();
+        const f2=document.createElement('iframe'); f2.src=v.fallback_embed; f2.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'; f2.allowFullscreen=true;
+        wrap.prepend(f2); soundBtn.style.display='none';
+        midrollState={ timings:[], done:new Set(), videoEl:null };
+      } else showToast('ভিডিও লোড হয়নি, একটু পরে আবার চেষ্টা করুন');
+    });
     const tryPlay=()=>mediaEl.play().catch(()=>{}); tryPlay();
     mediaEl.addEventListener('loadedmetadata',tryPlay); mediaEl.addEventListener('loadeddata',tryPlay); mediaEl.addEventListener('canplay',tryPlay);
     soundBtn.style.display='flex'; soundBtn.innerHTML='<i class="fas fa-volume-mute"></i>';
@@ -1093,4 +1379,4 @@ function showToast(msg){ const t=document.getElementById('toast'); t.textContent
 init();
 </script>
 </body>
-  </html>
+</html>
