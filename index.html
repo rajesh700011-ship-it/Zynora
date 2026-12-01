@@ -80,6 +80,7 @@ button{font-family:inherit;}
 .tab-item[data-tab="new"].active i{color:var(--home-purple);}
 .tab-item[data-tab="popular"].active i{color:var(--home-green);}
 .tab-item[data-tab="cat"].active i{color:var(--home-orange);}
+.tab-item[data-tab="all"].active i{color:var(--home-red);}
 .tab-divider{height:1px;background:var(--home-border);margin-top:0;}
 
 .category-chip-row{display:flex;gap:8px;padding:12px 16px 0;overflow-x:auto;scrollbar-width:none;}
@@ -241,6 +242,143 @@ button{font-family:inherit;}
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:9px 20px;border-radius:50px;font-size:12px;font-weight:700;display:none;z-index:99999;max-width:90%;text-align:center;}
 .fadeIn{animation:fadeInY .3s ease;}
 @keyframes fadeInY{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* ============== NEW DESIGN (neon dark) ============== */
+body{background:radial-gradient(ellipse 90% 38% at 0% 0%,rgba(109,40,217,.42),transparent 70%),radial-gradient(ellipse 90% 34% at 100% 100%,rgba(168,85,247,.32),transparent 70%),#070a1c;background-attachment:fixed;}
+#app{padding-bottom:125px;}
+.top-header{border-bottom:none;padding:16px 12px 10px;gap:8px;}
+.hamburger-btn{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#1b1450,#120d3a);border:1.5px solid rgba(124,92,255,.8);box-shadow:0 0 14px rgba(124,92,255,.55);font-size:18px;}
+.logo-ico{width:42px;height:42px;flex-shrink:0;filter:drop-shadow(0 0 8px rgba(236,72,153,.55));}
+.brand-stack{font-size:clamp(18px,5.6vw,25px);line-height:1.08;min-width:0;}
+.brand-stack .bline{white-space:nowrap;}
+.online-badge{background:rgba(10,40,30,.55);border:1.5px solid rgba(34,197,94,.7);box-shadow:0 0 12px rgba(34,197,94,.35);padding:6px 11px;border-radius:18px;}
+.online-badge .dot{width:9px;height:9px;}
+.online-badge b{font-size:15px;}
+.online-badge small{font-size:9px;}
+.avatar-circle{width:46px;height:46px;font-size:20px;box-shadow:0 0 16px rgba(236,72,153,.55);}
+
+.tab-row{margin:6px 12px 0;padding:8px;gap:8px;border-radius:28px;border:1.5px solid rgba(124,92,255,.55);background:rgba(16,12,50,.65);box-shadow:0 0 18px rgba(99,102,241,.3),inset 0 0 14px rgba(124,92,255,.12);}
+.tab-item{flex-direction:column;justify-content:center;gap:5px;min-width:78px;flex:1 0 auto;padding:10px 12px;border-radius:22px;background:rgba(28,24,66,.85);border:1px solid rgba(255,255,255,.07);color:#fff;font-size:13px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.07);position:relative;}
+.tab-item i{font-size:24px;}
+.tab-item.active{background:linear-gradient(135deg,#6d28d9,#c026d3 55%,#ec4899);border-color:rgba(255,160,220,.85);color:#fff;box-shadow:0 0 18px rgba(217,70,239,.65);}
+.tab-item.active::after{content:'';position:absolute;left:30%;right:30%;bottom:-9px;height:3px;border-radius:3px;background:#fff;box-shadow:0 0 8px #fff;}
+.tab-divider{display:none;}
+
+.section-title{margin:16px 12px 12px;padding:9px 10px 9px 12px;border-radius:20px;border:1.5px solid rgba(124,92,255,.4);background:rgba(20,16,56,.6);box-shadow:0 0 14px rgba(99,102,241,.22);font-size:clamp(15px,4.6vw,19px);font-weight:800;gap:10px;}
+.section-title::before{display:none;}
+.section-title i.fa-fire{font-size:26px;color:#f97316;filter:drop-shadow(0 0 6px rgba(249,115,22,.7));}
+.section-title span{flex:1;min-width:0;}
+
+.video-grid{gap:14px;padding:0 12px;}
+.vthumb{aspect-ratio:1.22/1;border-radius:18px;border:1.5px solid rgba(129,140,248,.8);box-shadow:0 0 16px rgba(99,102,241,.45);background:#161b34;}
+.vthumb img{display:block;}
+.vshade{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(to top,rgba(6,4,22,.96),rgba(6,4,22,.55) 55%,transparent);pointer-events:none;}
+.vdur{top:9px;right:9px;bottom:auto;background:rgba(10,8,30,.72);padding:4px 9px;border-radius:11px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;}
+.vdur i{font-size:10px;}
+.vheart{top:9px;left:9px;right:auto;width:28px;height:28px;background:rgba(10,8,30,.55);border:none;}
+.vbottom{position:absolute;left:10px;right:10px;bottom:9px;}
+.vbottom .vt{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:800;color:#fff;margin:0;}
+.vbottom .vt i{color:#ec4899;font-size:15px;flex-shrink:0;filter:drop-shadow(0 0 5px rgba(236,72,153,.7));}
+.vbottom .vtt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.vbottom .vv{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:12.5px;color:#dcd9f5;}
+
+.bottom-nav{left:12px;right:12px;bottom:14px;max-width:576px;background:rgba(14,10,42,.94);border:1.5px solid rgba(139,92,246,.55);border-radius:34px;box-shadow:0 0 22px rgba(124,58,237,.45),0 10px 30px rgba(0,0,0,.5);padding:8px;gap:4px;justify-content:space-between;backdrop-filter:blur(8px);}
+.nav-item{flex:1;color:#fff;padding:9px 4px;border-radius:26px;border:1.5px solid transparent;}
+.nav-item i{font-size:22px;color:#a78bfa;}
+.nav-item span{font-size:13px;font-weight:700;color:#fff;}
+.nav-item.active{color:#fff;background:linear-gradient(135deg,rgba(124,58,237,.35),rgba(236,72,153,.22));border-color:#f0489a;box-shadow:0 0 16px rgba(236,72,153,.55),inset 0 0 12px rgba(236,72,153,.18);}
+.nav-item.active i{color:#ff5c9a;}
+.set-card{display:flex;align-items:center;gap:12px;background:rgba(20,16,56,.65);border:1px solid rgba(124,92,255,.35);border-radius:16px;padding:14px;margin:0 12px 10px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;}
+.set-card i{width:22px;text-align:center;color:#a78bfa;}
+.set-card small{display:block;color:#9691b8;font-weight:500;font-size:11px;word-break:break-all;}
+
+/* ---- v2 tweaks: title below thumbnail, bigger thumbnail, settings banner ---- */
+.video-grid{gap:14px 12px;padding:0 12px;}
+.vthumb{aspect-ratio:1.2/1;}
+.vinfo2{padding:9px 4px 2px;cursor:pointer;}
+.vinfo2 .vt{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:800;color:#fff;}
+.vinfo2 .vt i{color:#ec4899;font-size:14px;flex-shrink:0;filter:drop-shadow(0 0 5px rgba(236,72,153,.7));}
+.vinfo2 .vtt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.vinfo2 .vv{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:12px;color:#b9b5dd;}
+
+.unlock-banner{position:relative;overflow:hidden;margin:14px 12px 6px;padding:22px 16px 18px;border-radius:26px;background:linear-gradient(135deg,#2a1478 0%,#6d28d9 45%,#db2777 100%);border:1.5px solid rgba(255,255,255,.28);box-shadow:0 0 30px rgba(168,85,247,.55),0 12px 30px rgba(0,0,0,.45);text-align:center;color:#fff;}
+.unlock-banner::before{content:'';position:absolute;width:190px;height:190px;border-radius:50%;top:-70px;right:-60px;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 70%);}
+.unlock-banner::after{content:'';position:absolute;width:170px;height:170px;border-radius:50%;bottom:-80px;left:-50px;background:radial-gradient(circle,rgba(255,180,220,.30),transparent 70%);}
+.ub-tag{position:relative;z-index:1;display:inline-block;font-size:11px;font-weight:800;letter-spacing:2px;padding:5px 14px;border-radius:20px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.3);font-family:'Poppins',sans-serif;}
+.ub-icon{position:relative;z-index:1;width:74px;height:74px;margin:16px auto 12px;border-radius:50%;background:linear-gradient(135deg,#fbbf24,#f43f5e);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 0 6px rgba(255,255,255,.14),0 10px 28px rgba(244,63,94,.55);animation:ubPulse 2s ease-in-out infinite;}
+@keyframes ubPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 6px rgba(255,255,255,.14),0 10px 28px rgba(244,63,94,.55);}50%{transform:scale(1.07);box-shadow:0 0 0 12px rgba(255,255,255,.07),0 12px 34px rgba(251,191,36,.55);}}
+.ub-title{position:relative;z-index:1;font-size:clamp(20px,6vw,25px);font-weight:800;line-height:1.35;margin-bottom:8px;text-shadow:0 2px 12px rgba(0,0,0,.35);}
+.ub-sub{position:relative;z-index:1;font-size:14px;line-height:1.7;color:#f3e8ff;font-weight:500;max-width:330px;margin:0 auto 16px;}
+.ub-steps{position:relative;z-index:1;display:flex;align-items:stretch;justify-content:center;gap:6px;}
+.ub-step{flex:1;background:rgba(10,6,40,.42);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:10px 4px;font-size:12px;font-weight:700;line-height:1.35;backdrop-filter:blur(3px);}
+.ub-step b{display:flex;width:24px;height:24px;margin:0 auto 6px;border-radius:50%;align-items:center;justify-content:center;font-size:12px;background:linear-gradient(135deg,#fbbf24,#f43f5e);}
+.ub-arrow{display:flex;align-items:center;color:#fde68a;font-size:12px;}
+
+/* ---- v3: compact category tabs with per-tab accent colour ---- */
+.tab-row{margin:8px 12px 0;padding:6px;gap:6px;border-radius:22px;border:1.5px solid rgba(124,92,255,.5);background:linear-gradient(135deg,rgba(30,20,78,.75),rgba(14,10,42,.8));box-shadow:0 0 16px rgba(99,102,241,.28),inset 0 0 12px rgba(124,92,255,.12);}
+.tab-item{--c:#a78bfa;flex:0 0 auto;min-width:0;gap:3px;padding:6px 13px 7px;border-radius:16px;font-size:11.5px;font-weight:700;line-height:1.2;overflow:hidden;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(24,20,60,.9) 70%);
+  border:1px solid color-mix(in srgb,var(--c) 45%,transparent);
+  box-shadow:0 0 8px color-mix(in srgb,var(--c) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.08);}
+.tab-item::before{content:'';position:absolute;left:25%;right:25%;top:0;height:2px;border-radius:0 0 3px 3px;background:var(--c);opacity:.85;box-shadow:0 0 6px var(--c);}
+.tab-item i{font-size:17px;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 70%,transparent));}
+.tab-item.active{background:linear-gradient(135deg,#6d28d9,#c026d3 55%,#ec4899);border-color:rgba(255,160,220,.9);box-shadow:0 0 14px rgba(217,70,239,.6);}
+.tab-item.active::before{background:#fff;box-shadow:0 0 6px #fff;opacity:.9;}
+.tab-item.active i{color:#fff !important;filter:drop-shadow(0 0 5px rgba(255,255,255,.7));}
+.tab-item.active::after{display:none;}
+
+/* ---- v4: fix oversized thumbnails / horizontal overflow ---- */
+html,body{overflow-x:hidden;max-width:100%;}
+.video-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+.video-grid.classic-mode{grid-template-columns:minmax(0,1fr);}
+.vcard{min-width:0;}
+.vthumb{width:100%;aspect-ratio:1.2/1;height:auto;overflow:hidden;}
+.vthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+
+/* ---- v5: unique card style ---- */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg;}
+@keyframes ringSpin{to{--ang:360deg;}}
+.vthumb{border:none;border-radius:22px 22px 22px 6px;box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 18px rgba(168,85,247,.3);isolation:isolate;}
+.vthumb::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;z-index:3;pointer-events:none;
+  background:conic-gradient(from var(--ang),#7c3aed,#ec4899,#f59e0b,#22d3ee,#7c3aed);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:ringSpin 6s linear infinite;}
+.vthumb::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(8,5,28,.75),transparent 45%),linear-gradient(to bottom,rgba(8,5,28,.35),transparent 30%);}
+.vthumb img{transition:transform .5s ease;}
+.vcard:active .vthumb img{transform:scale(1.07);}
+.vthumb .vplay-logo{z-index:2;width:44px;height:44px;font-size:15px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.7);box-shadow:0 0 18px rgba(236,72,153,.55);backdrop-filter:blur(6px);}
+.vthumb .vplay-logo i{margin-left:3px;}
+.vdur,.vheart{z-index:4;}
+.vdur{background:linear-gradient(135deg,rgba(124,58,237,.85),rgba(236,72,153,.85));border:none;box-shadow:0 2px 10px rgba(236,72,153,.4);}
+.vinfo2 .vt i{background:linear-gradient(135deg,#fbbf24,#f97316);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.vinfo2 .vv{display:inline-flex;margin-top:5px;padding:3px 10px;border-radius:20px;background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.3);font-size:11.5px;}
+.vinfo2 .vv i{color:#a78bfa;}
+
+/* ---- v6: hover / touch animation on cards ---- */
+.vcard{transition:transform .3s cubic-bezier(.34,1.56,.64,1);-webkit-tap-highlight-color:transparent;}
+.vthumb{transition:box-shadow .3s ease,transform .3s ease;}
+.vthumb .vplay-logo{transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .3s,box-shadow .3s;}
+.vinfo2 .vtt{transition:color .3s;}
+.vinfo2 .vv{transition:background .3s,border-color .3s;}
+@keyframes playPulse{0%{box-shadow:0 0 0 0 rgba(236,72,153,.7),0 0 18px rgba(236,72,153,.6);}100%{box-shadow:0 0 0 18px rgba(236,72,153,0),0 0 18px rgba(236,72,153,.6);}}
+@keyframes shineSweep{0%{transform:translateX(-130%) skewX(-20deg);}100%{transform:translateX(230%) skewX(-20deg);}}
+.vthumb .vshine{position:absolute;top:0;bottom:0;left:0;width:40%;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transform:translateX(-130%) skewX(-20deg);}
+@media (hover:hover){
+  .vcard:hover{transform:translateY(-6px);}
+}
+.vcard:hover .vthumb,.vcard:active .vthumb{box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 28px rgba(236,72,153,.55);}
+.vcard:hover .vthumb::before,.vcard:active .vthumb::before{animation-duration:1.8s;}
+.vcard:hover .vthumb img,.vcard:active .vthumb img{transform:scale(1.1);}
+.vcard:hover .vplay-logo,.vcard:active .vplay-logo{transform:translate(-50%,-50%) scale(1.2);background:linear-gradient(135deg,#7c3aed,#ec4899);animation:playPulse 1s ease-out infinite;}
+.vcard:hover .vshine,.vcard:active .vshine{animation:shineSweep .9s ease;}
+.vcard:active{transform:scale(.96);}
+.vcard:hover .vinfo2 .vtt,.vcard:active .vinfo2 .vtt{color:#f9a8d4;}
+.vcard:hover .vinfo2 .vv,.vcard:active .vinfo2 .vv{background:rgba(236,72,153,.18);border-color:rgba(236,72,153,.5);}
+@media (prefers-reduced-motion:reduce){.vcard,.vthumb,.vthumb img,.vplay-logo{transition:none !important;animation:none !important;}}
+
+/* ---- v7: bigger thumbnails, tighter gaps ---- */
+.video-grid{gap:12px 8px;padding:0 6px;}
+.vthumb{aspect-ratio:1.1/1;}
 </style>
 </head>
 <body>
@@ -260,6 +398,7 @@ button{font-family:inherit;}
 <div id="app" class="hide">
   <div class="top-header">
     <button class="hamburger-btn" onclick="openCategoryMenu()"><i class="fas fa-bars"></i></button>
+    <svg class="logo-ico" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset=".55" stop-color="#c026d3"/><stop offset="1" stop-color="#fb5c8a"/></linearGradient></defs><path d="M16 12 L52 32 L16 52 Z" fill="url(#lgx)" stroke="url(#lgx)" stroke-width="9" stroke-linejoin="round"/><path d="M27 25 L40 32 L27 39 Z" fill="#0a0d20"/></svg>
     <div class="brand-stack" id="brandStack"></div>
     <div class="header-right">
       <div class="online-badge"><span class="dot"></span><div><b id="liveCount">0</b><small>ONLINE</small></div></div>
@@ -286,10 +425,32 @@ button{font-family:inherit;}
     <div id="linkList"></div>
   </div>
 
+  <div id="settingsSec" class="hide plain-section" style="padding:0;">
+    <div class="unlock-banner">
+      <span class="ub-tag">🎁 PREMIUM ACCESS</span>
+      <div class="ub-icon"><i class="fas fa-lock-open"></i></div>
+      <div class="ub-title">এড দেখে ভিডিও আনলক করুন</div>
+      <div class="ub-sub">ভিডিও দেখতে হলে এড দেখতে হবে।<br>এড দেখা শেষ হলে ভিডিও নিজে থেকে চালু হবে।</div>
+      <div class="ub-steps">
+        <div class="ub-step"><b>১</b>ভিডিওতে<br>চাপুন</div>
+        <div class="ub-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="ub-step"><b>২</b>এড<br>দেখুন</div>
+        <div class="ub-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="ub-step"><b>৩</b>ভিডিও নিজে<br>চালু ✓</div>
+      </div>
+    </div>
+    <div class="section-title"><i class="fas fa-gear" style="color:#a78bfa"></i> <span>সেটিংস</span></div>
+    <div class="set-card" style="cursor:default;"><i class="fas fa-user"></i><div><span id="setName">Guest</span><small id="setId"></small></div></div>
+    <div class="set-card" onclick="openMiniApp()"><i class="fab fa-telegram"></i> Mini App খুলুন</div>
+    <div class="set-card" onclick="refreshApp()"><i class="fas fa-rotate"></i> অ্যাপ রিফ্রেশ করুন</div>
+    <div class="set-card" onclick="clearLikes()"><i class="fas fa-trash"></i> পছন্দের লিস্ট মুছুন</div>
+  </div>
+
   <div class="bottom-nav">
     <button class="nav-item active" onclick="nav('homeSec',this)"><i class="fas fa-house"></i><span>হোম</span></button>
     <button class="nav-item" onclick="nav('likedSec',this)"><i class="fas fa-heart"></i><span>পছন্দ</span></button>
     <button class="nav-item" onclick="nav('linkSec',this)"><i class="fas fa-link"></i><span>লিংক</span></button>
+    <button class="nav-item" onclick="nav('settingsSec',this)"><i class="fas fa-gear"></i><span>সেটিংস</span></button>
   </div>
 </div>
 
@@ -453,6 +614,7 @@ let monetagLoaded=false, idleAdTimerHandle=null, midrollAdToggle=0;
    <div data-ads="3"></div>   (৩টা এড)   |   <div data-type="redirect"></div>  (প্লেয়ারের বদলে লিংকে নিয়ে যাবে) */
 const BLOG_DEFAULT_URL='https://viralvideolink198.blogspot.com';
 const BLOG_FALLBACK_THUMB='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 640 360%27%3E%3Crect width=%27640%27 height=%27360%27 fill=%27%23161b34%27/%3E%3C/svg%3E';
+window.FALLBACK_THUMB=BLOG_FALLBACK_THUMB;
 function blogCategory(labels){
   for(const l of (labels||[])){
     const t=String(l).toLowerCase();
@@ -722,6 +884,8 @@ function applyUserIdentity(){
   const displayName = (tgUser && tgUser.first_name) || 'Guest';
   const av = document.getElementById('avatarInitial'); if(av) av.textContent = displayName.charAt(0).toUpperCase();
   const wn = document.getElementById('welcomeName'); if(wn) wn.textContent = displayName;
+  const sn = document.getElementById('setName'); if(sn) sn.textContent = displayName;
+  const si = document.getElementById('setId'); if(si) si.textContent = 'ID: ' + String(currentUserId);
 }
 window.openCategoryMenu = ()=>{
   document.getElementById('tabRow').scrollIntoView({behavior:'smooth', block:'nearest'});
@@ -957,17 +1121,29 @@ window.heroStep = (dir)=>{
 
 /* ================= TABS / CATEGORY (সব কয়টা ট্যাব অ্যাডমিন প্যানেল থেকে নিয়ন্ত্রিত, সংখ্যায় কোনো লিমিট নেই) ================= */
 let currentSortTabId = null, currentSortType = null;
+const CAT_ICONS=[['fa-fire','#f97316'],['fa-clapperboard','#38bdf8'],['fa-music','#c084fc'],['fa-star','#facc15'],['fa-heart','#fb7185'],['fa-bolt','#fde047'],['fa-gem','#22d3ee'],['fa-trophy','#fbbf24']];
+function escH(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function renderTabRow(){
   const row = document.getElementById('tabRow');
-  const iconFor = t => t==='new' ? 'fa-wand-magic-sparkles' : 'fa-fire';
-  let html = sortTabs.map(t=>
-    `<div class="tab-item ${(currentTab==='sort' && currentSortTabId===t.id)?'active':''}" data-tab="${t.type}" onclick="setSortTab('${t.id}','${t.type}',this)"><i class="fas ${iconFor(t.type)}"></i> ${t.label}</div>`
-  ).join('');
-  filters.forEach(f=>{
-    html += `<div class="tab-item ${(currentTab==='cat' && currentCategory===f.id)?'active':''}" data-tab="cat" onclick="setCategoryTab('${f.id}',this)"><i class="fas fa-grip"></i> ${f.name}</div>`;
+  const iconFor = t => t==='new' ? ['fa-wand-magic-sparkles','#a78bfa'] : ['fa-fire','#f97316'];
+  let html = `<div class="tab-item ${currentTab==='all'?'active':''}" data-tab="all" style="--c:#818cf8" onclick="setAllTab(this)"><i class="fas fa-border-all" style="color:#c7d2fe"></i><span>All Videos</span></div>`;
+  filters.forEach((f,i)=>{
+    const ic = CAT_ICONS[i % CAT_ICONS.length];
+    html += `<div class="tab-item ${(currentTab==='cat' && currentCategory===f.id)?'active':''}" data-tab="cat" style="--c:${ic[1]}" onclick="setCategoryTab('${f.id}',this)"><i class="fas ${ic[0]}" style="color:${ic[1]}"></i><span>${escH(f.name)}</span></div>`;
   });
+  html += sortTabs.map(t=>{
+    const ic = iconFor(t.type);
+    return `<div class="tab-item ${(currentTab==='sort' && currentSortTabId===t.id)?'active':''}" data-tab="${t.type}" style="--c:${ic[1]}" onclick="setSortTab('${t.id}','${t.type}',this)"><i class="fas ${ic[0]}" style="color:${ic[1]}"></i><span>${escH(t.label)}</span></div>`;
+  }).join('');
   row.innerHTML = html;
 }
+window.setAllTab = (el)=>{
+  currentTab='all'; currentCategory='all'; currentSortTabId=null; currentSortType=null;
+  document.querySelectorAll('.tab-item').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('gridTitle').textContent = 'Latest Premium Content 👇';
+  renderGrid();
+};
 window.setSortTab = (id, type, el)=>{
   currentTab='sort'; currentSortTabId=id; currentSortType=type; currentCategory='all';
   document.querySelectorAll('.tab-item').forEach(t=>t.classList.remove('active'));
@@ -1003,20 +1179,31 @@ function renderGrid(){
   grid.innerHTML = list.length ? '' : '<div class="empty-note">কোনো ভিডিও পাওয়া যায়নি</div>';
   list.forEach(v=> grid.appendChild(classic ? makeClassicCard(v) : makeCard(v)));
 }
+function timeAgo(ts){
+  if(!ts) return '';
+  const s=Math.max(0,(Date.now()-ts)/1000);
+  if(s<60) return 'just now';
+  const m=Math.floor(s/60); if(m<60) return m+' min ago';
+  const h=Math.floor(m/60); if(h<24) return h+(h>1?' hours':' hour')+' ago';
+  const d=Math.floor(h/24); if(d<30) return d+(d>1?' days':' day')+' ago';
+  const mo=Math.floor(d/30); if(mo<12) return mo+(mo>1?' months':' month')+' ago';
+  const y=Math.floor(mo/12); return y+(y>1?' years':' year')+' ago';
+}
 function makeCard(v){
   const liked = getLiked().includes(v.id);
   const el = document.createElement('div');
   el.className = 'vcard fadeIn';
+  const ago = timeAgo(v.created_at);
   el.innerHTML = `
     <div class="vthumb" onclick="openWatch('${v.id}')">
-      <img src="${v.image_url}" onerror="this.src='https://via.placeholder.com/400x250'">
-      <div class="vplay-logo"><i class="fas fa-play"></i></div>
-      ${v.duration ? `<div class="vdur">${v.duration}</div>` : ''}
+      <img src="${v.image_url}" onerror="this.onerror=null;this.src=window.FALLBACK_THUMB">
+      <span class="vplay-logo"><i class="fas fa-play"></i></span><span class="vshine"></span>
+      ${v.duration ? `<div class="vdur"><i class="fas fa-play"></i> ${escH(v.duration)}</div>` : ''}
       <button class="vheart" onclick="event.stopPropagation();toggleLike('${v.id}')"><i class="${liked?'fas':'far'} fa-heart" style="color:${liked?'#ef233c':'#fff'}"></i></button>
     </div>
-    <div class="vinfo">
-      <p class="vt">${v.name}</p>
-      <div class="vv"><i class="fas fa-eye"></i> ${formatViews(v.view_count||0)} ভিউ</div>
+    <div class="vinfo2" onclick="openWatch('${v.id}')">
+      <div class="vt"><i class="fas fa-crown"></i><span class="vtt">${escH(v.name)}</span></div>
+      <div class="vv"><i class="fas fa-eye"></i> ${formatViews(v.view_count||0)}${ago ? ' &bull; '+ago : ''}</div>
     </div>`;
   return el;
 }
@@ -1026,7 +1213,7 @@ function makeClassicCard(v){
   el.className = 'classic-card fadeIn';
   el.innerHTML = `
     <div class="cmedia" onclick="openWatch('${v.id}')">
-      <img src="${v.image_url}" onerror="this.src='https://via.placeholder.com/400x250'">
+      <img src="${v.image_url}" onerror="this.onerror=null;this.src=window.FALLBACK_THUMB">
       <div class="classic-play-overlay"><div class="classic-play-btn"><i class="fas fa-play"></i></div></div>
       <button class="classic-heart" onclick="event.stopPropagation();toggleLike('${v.id}')"><i class="${liked?'fas':'far'} fa-heart" style="color:${liked?'#ef233c':'#fff'}"></i></button>
     </div>
@@ -1058,12 +1245,15 @@ function renderLinks(){
   });
 }
 window.nav = (id, btn)=>{
-  ['homeSec','likedSec','linkSec'].forEach(s=>document.getElementById(s).classList.add('hide'));
+  ['homeSec','likedSec','linkSec','settingsSec'].forEach(s=>document.getElementById(s).classList.add('hide'));
   document.getElementById(id).classList.remove('hide');
+  document.getElementById('tabRow').style.display = (id==='homeSec') ? '' : 'none';
   document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
   btn.classList.add('active');
   if(id==='likedSec') renderLiked();
 };
+window.refreshApp = ()=>{ location.reload(); };
+window.clearLikes = ()=>{ if(confirm('পছন্দের লিস্ট মুছে ফেলবেন?')){ localStorage.removeItem('likes'); renderGrid(); renderLiked(); showToast('পছন্দের লিস্ট মুছে গেছে'); } };
 
 function getLiked(){ return JSON.parse(localStorage.getItem('likes')||'[]'); }
 window.toggleLike = (id)=>{ let l=getLiked(); if(l.includes(id)) l=l.filter(x=>x!==id); else l.push(id); localStorage.setItem('likes',JSON.stringify(l)); renderGrid(); renderLiked(); };
