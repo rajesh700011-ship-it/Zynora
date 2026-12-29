@@ -1309,7 +1309,11 @@ window.shareCurrent = ()=>{
 function proceedToContent(v){
   incrementViewCount(v.id);
   if((v.link_type||'play')==='redirect'){
-    window.location.href = v.download_link;
+    const link = v.download_link || '';
+    if(/^https:\/\/t\.me\//i.test(link) && tg && tg.initData && tg.openTelegramLink){
+      tg.openTelegramLink(link);
+      setTimeout(()=>tg.close(), 300);
+    } else window.location.href = link;
   } else {
     hideDarkScreen('watchScreen');
     openVideoPlayer(v.id);
